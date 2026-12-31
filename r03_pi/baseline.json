@@ -1,0 +1,830 @@
+{
+ ".deps/mpmath/__init__.py": [
+  8765,
+  33204,
+  1797705863819955627,
+  "c71523a71f0825a1d8ce7c34800ab8aacae81f324b4947ce"
+ ],
+ ".deps/mpmath/calculus/__init__.py": [
+  162,
+  33204,
+  1797705863823955636,
+  "f3f8045e2599d757b84354a9d7bebea9068644cc03c0312f"
+ ],
+ ".deps/mpmath/calculus/approximation.py": [
+  8817,
+  33204,
+  1797705863827955646,
+  "c5f8dd7fb53bd623abb4d5d3d511b4ba0934b93881122221"
+ ],
+ ".deps/mpmath/calculus/calculus.py": [
+  112,
+  33204,
+  1797705863827955646,
+  "cff5d75564682a8f4caddfaf52a8741c51a3a1382eafb7cf"
+ ],
+ ".deps/mpmath/calculus/differentiation.py": [
+  20226,
+  33204,
+  1797705863827955646,
+  "bc01507420fe26d049c7daa20b8368f79511b02e8c936599"
+ ],
+ ".deps/mpmath/calculus/extrapolation.py": [
+  73306,
+  33204,
+  1797705863827955646,
+  "898a688526f635743fed0474cd08d7879080e41ec738e5a2"
+ ],
+ ".deps/mpmath/calculus/inverselaplace.py": [
+  36056,
+  33204,
+  1797705863827955646,
+  "e8a4be0b35bb3c1613352eec7d950b4e67ee984438b18254"
+ ],
+ ".deps/mpmath/calculus/odes.py": [
+  9908,
+  33204,
+  1797705863827955646,
+  "bcbb8e579c5fa7c90cb63ec4a6a4f300984775411c18e097"
+ ],
+ ".deps/mpmath/calculus/optimization.py": [
+  32856,
+  33204,
+  1797705863827955646,
+  "72b00d36c0a6536148bb55b7acc32d41451d01a68c1ae3bf"
+ ],
+ ".deps/mpmath/calculus/polynomials.py": [
+  7877,
+  33204,
+  1797705863827955646,
+  "9cb49fb42224f0d05409161838453b59a75f01643410d5ee"
+ ],
+ ".deps/mpmath/calculus/quadrature.py": [
+  42432,
+  33204,
+  1797705863827955646,
+  "7ecc0c2df192b1be2af5e062e490a147187f9ee89483302e"
+ ],
+ ".deps/mpmath/ctx_base.py": [
+  15985,
+  33204,
+  1797705863819955627,
+  "1c3e3a31bca30f164a45bfb2831cd78129d9a70657d19690"
+ ],
+ ".deps/mpmath/ctx_fp.py": [
+  6572,
+  33204,
+  1797705863819955627,
+  "76cde3bb27bcfc9135f9f270dfd65b661dc2f2ae275ec401"
+ ],
+ ".deps/mpmath/ctx_iv.py": [
+  17211,
+  33204,
+  1797705863819955627,
+  "116399d6dc93975f43a697def4e88521aed44e11616f3ee6"
+ ],
+ ".deps/mpmath/ctx_mp.py": [
+  49452,
+  33204,
+  1797705863819955627,
+  "fabbb1f2278d22fcf50f38d3c6b1e0bd22db9757277dad04"
+ ],
+ ".deps/mpmath/ctx_mp_python.py": [
+  37815,
+  33204,
+  1797705863819955627,
+  "18b7030cedcc42792fff206992923db868d2fde122c5cd90"
+ ],
+ ".deps/mpmath/function_docs.py": [
+  283512,
+  33204,
+  1797705863823955636,
+  "356ce98affbf2ce94645d2a0224541bffbd65f2939bca943"
+ ],
+ ".deps/mpmath/functions/__init__.py": [
+  330,
+  33204,
+  1797705863827955646,
+  "4d984ecdca80a1f3c61fe6245db73b3114f1ad3c24814ea2"
+ ],
+ ".deps/mpmath/functions/bessel.py": [
+  37938,
+  33204,
+  1797705863827955646,
+  "0eaba072b506bcf091fd2a7040399de0a7d4a9d5abcbfef8"
+ ],
+ ".deps/mpmath/functions/elliptic.py": [
+  42237,
+  33204,
+  1797705863831955656,
+  "46976eb3f9bb2a6cbf12e015731a0b81d217f75d9ed889ca"
+ ],
+ ".deps/mpmath/functions/expintegrals.py": [
+  11644,
+  33204,
+  1797705863831955656,
+  "6fb1141ac7628288a42025991f10289afe89cdde5cbc4c31"
+ ],
+ ".deps/mpmath/functions/factorials.py": [
+  5273,
+  33204,
+  1797705863831955656,
+  "475ed1cb9bad0e0d4346a30706a0bfba14fd5da1d8e9b688"
+ ],
+ ".deps/mpmath/functions/functions.py": [
+  18100,
+  33204,
+  1797705863831955656,
+  "5c76c562d7c03717dda2ec831494586c04fe3b389849e308"
+ ],
+ ".deps/mpmath/functions/hypergeometric.py": [
+  51570,
+  33204,
+  1797705863831955656,
+  "8fb5b7725fa57a0eb7a880eef13ab6c25319f22f3e7b13c1"
+ ],
+ ".deps/mpmath/functions/orthogonal.py": [
+  16097,
+  33204,
+  1797705863831955656,
+  "dd4287226a854d7ce7cc7aa9a3f58a044906fb9886a48b11"
+ ],
+ ".deps/mpmath/functions/qfunctions.py": [
+  7633,
+  33204,
+  1797705863831955656,
+  "3e5333b928510d40ea3981ff4eea7be141f477cfb1f750ee"
+ ],
+ ".deps/mpmath/functions/rszeta.py": [
+  46184,
+  33204,
+  1797705863831955656,
+  "3b23a9d8a0b5fcc3655b54058a5f49c98be1dd0b726467e4"
+ ],
+ ".deps/mpmath/functions/signals.py": [
+  703,
+  33204,
+  1797705863831955656,
+  "c85c8aeb4caf7b93390aa5b950a6aeb24f0982b49bfeaabd"
+ ],
+ ".deps/mpmath/functions/theta.py": [
+  37320,
+  33204,
+  1797705863831955656,
+  "cb7e338746db111ecfe8c217554b295550ce8a8d335bda63"
+ ],
+ ".deps/mpmath/functions/zeta.py": [
+  36410,
+  33204,
+  1797705863831955656,
+  "56c421eb32efb268dbc9f5abb228670940c856aa8edc62d8"
+ ],
+ ".deps/mpmath/functions/zetazeros.py": [
+  30858,
+  33204,
+  1797705863835955666,
+  "f7338ef466e916220c0bd4c024c2c876830bf17bf1529ed8"
+ ],
+ ".deps/mpmath/identification.py": [
+  29253,
+  33204,
+  1797705863823955636,
+  "7fe856d0c24b02675bde698430d09b6c6a670e08e4af4cf2"
+ ],
+ ".deps/mpmath/libmp/__init__.py": [
+  3790,
+  33204,
+  1797705863835955666,
+  "5dd9647a44941f8b40ae61ccb9b7666695ca2820a5fc0b78"
+ ],
+ ".deps/mpmath/libmp/backend.py": [
+  3360,
+  33204,
+  1797705863835955666,
+  "732c1cd5faee4c9ef9b1a5d8c01d2f7a892ca2d06530c667"
+ ],
+ ".deps/mpmath/libmp/gammazeta.py": [
+  71469,
+  33204,
+  1797705863835955666,
+  "6a683094b3ba5c9b796bcba4437048920746fdc305c0f93a"
+ ],
+ ".deps/mpmath/libmp/libelefun.py": [
+  43861,
+  33204,
+  1797705863835955666,
+  "0d50444f362f8d9bde3c6b8365fe4203a2cfec7ae2715a84"
+ ],
+ ".deps/mpmath/libmp/libhyper.py": [
+  36624,
+  33204,
+  1797705863835955666,
+  "228327512c6b67088ea9c7ac7e85a34b8c8c4e4c7c85dae5"
+ ],
+ ".deps/mpmath/libmp/libintmath.py": [
+  16688,
+  33204,
+  1797705863835955666,
+  "d29643b298aafb7c50fdd7eccce449667bccc2ca5d8778aa"
+ ],
+ ".deps/mpmath/libmp/libmpc.py": [
+  26875,
+  33204,
+  1797705863835955666,
+  "020da517415cba98e0329d7a3e2b6cef5b17e300260f7127"
+ ],
+ ".deps/mpmath/libmp/libmpf.py": [
+  45021,
+  33204,
+  1797705863835955666,
+  "dc28c2ee1c19990c67d23fb664a3d4e6bee8764b955ce87d"
+ ],
+ ".deps/mpmath/libmp/libmpi.py": [
+  27622,
+  33204,
+  1797705863835955666,
+  "de5357e1840f568aacdc0b65df198808ca5f2af6a890142c"
+ ],
+ ".deps/mpmath/math2.py": [
+  18561,
+  33204,
+  1797705863823955636,
+  "c25e5c053be4144e0b77203632189774ad1d43b7df3d7974"
+ ],
+ ".deps/mpmath/matrices/__init__.py": [
+  94,
+  33204,
+  1797705863839955677,
+  "4300e30e2c36c2def70818a2c5a0f2df86cfbeb3786b4e38"
+ ],
+ ".deps/mpmath/matrices/calculus.py": [
+  18609,
+  33204,
+  1797705863839955677,
+  "34bbeeb7bbc3c324c81c5c69de5b8b9afdece01c38090de1"
+ ],
+ ".deps/mpmath/matrices/eigen.py": [
+  24394,
+  33204,
+  1797705863839955677,
+  "e203c977c1e43027fe4b75f37db89562d57ada2b680fdcb7"
+ ],
+ ".deps/mpmath/matrices/eigen_symmetric.py": [
+  58534,
+  33204,
+  1797705863839955677,
+  "97d5a4170cc3b6eddfc2bd641e03cf43bfb8772a9570c967"
+ ],
+ ".deps/mpmath/matrices/linalg.py": [
+  26958,
+  33204,
+  1797705863839955677,
+  "a89b9556d801220b23e7bf14bbc00dd04342be8d713b6554"
+ ],
+ ".deps/mpmath/matrices/matrices.py": [
+  32331,
+  33204,
+  1797705863839955677,
+  "ee1c54bd8eed9455df6d0e03b829161df3753a0b3e733f8f"
+ ],
+ ".deps/mpmath/rational.py": [
+  5976,
+  33204,
+  1797705863823955636,
+  "36057027b701839223b352416d11f21c23c9c7f50eb70f13"
+ ],
+ ".deps/mpmath/tests/__init__.py": [
+  0,
+  33204,
+  1797705863839955677,
+  "ab3b5331a7135ed50d0f182d026e60abdb3646fd51bcf8a3"
+ ],
+ ".deps/mpmath/tests/extratest_gamma.py": [
+  7228,
+  33204,
+  1797705863839955677,
+  "be9cdb7fa08b421b3838aca82788981a15271233095d6aa4"
+ ],
+ ".deps/mpmath/tests/extratest_zeta.py": [
+  1003,
+  33204,
+  1797705863839955677,
+  "093a2b43187c0c041e5fc83d85a204e2dc43f04143b914fb"
+ ],
+ ".deps/mpmath/tests/runtests.py": [
+  5189,
+  33204,
+  1797705863839955677,
+  "851f43fcbb45f9aedd3adce9675e7ffc6cdc2c24152e1187"
+ ],
+ ".deps/mpmath/tests/test_basic_ops.py": [
+  15348,
+  33204,
+  1797705863839955677,
+  "6f03503c13a76e6fc1f5756f8c8a4618c752db2e815872e5"
+ ],
+ ".deps/mpmath/tests/test_bitwise.py": [
+  7686,
+  33204,
+  1797705863839955677,
+  "11f137c374bd2b6ee275ae9744e425b600a1c0dcd0be20ba"
+ ],
+ ".deps/mpmath/tests/test_calculus.py": [
+  9187,
+  33204,
+  1797705863839955677,
+  "fda5fbb1acf6d54e95de3670a1e398a2c983cd66a46a5d1e"
+ ],
+ ".deps/mpmath/tests/test_compatibility.py": [
+  2306,
+  33204,
+  1797705863839955677,
+  "2588009648481965478c368827f84e050227b176831e3e11"
+ ],
+ ".deps/mpmath/tests/test_convert.py": [
+  8834,
+  33204,
+  1797705863843955686,
+  "ba548474039eee48c72dff923c8cf371427d4f631753afcd"
+ ],
+ ".deps/mpmath/tests/test_diff.py": [
+  2466,
+  33204,
+  1797705863843955686,
+  "273cbeefa68bb7897dfc0f6aeaf0bd471b757e77ea4ec1ea"
+ ],
+ ".deps/mpmath/tests/test_division.py": [
+  5340,
+  33204,
+  1797705863843955686,
+  "1637c99fd875fc8b6ac0807f2b98a6c7b27113120159a577"
+ ],
+ ".deps/mpmath/tests/test_eigen.py": [
+  3905,
+  33204,
+  1797705863843955686,
+  "9b335b8dc48f87f8ee9be41604372a8df5a5a26db40481ac"
+ ],
+ ".deps/mpmath/tests/test_eigen_symmetric.py": [
+  8778,
+  33204,
+  1797705863843955686,
+  "772d77a7d978e7fcc22662be66b7ec42f98f70d776f09d70"
+ ],
+ ".deps/mpmath/tests/test_elliptic.py": [
+  26225,
+  33204,
+  1797705863843955686,
+  "36835a1485594013ca13550bdb4c00e8796a9baaecdaa5ed"
+ ],
+ ".deps/mpmath/tests/test_fp.py": [
+  89997,
+  33204,
+  1797705863843955686,
+  "8c52786a1a25d92c2f13ea6a917c4d76dcbbdc1a1e92c3e5"
+ ],
+ ".deps/mpmath/tests/test_functions.py": [
+  30955,
+  33204,
+  1797705863843955686,
+  "67bdc4ec37f99d3c4d7f01981cce11312134f435a735ce1b"
+ ],
+ ".deps/mpmath/tests/test_functions2.py": [
+  96990,
+  33204,
+  1797705863843955686,
+  "6a4f051f9a62ad7333733fe7f0ebd379350c42e9f581186c"
+ ],
+ ".deps/mpmath/tests/test_gammazeta.py": [
+  27917,
+  33204,
+  1797705863843955686,
+  "df32493be88f37f7ea1ba54bfbf6410da2355a2fab838642"
+ ],
+ ".deps/mpmath/tests/test_hp.py": [
+  10461,
+  33204,
+  1797705863847955695,
+  "0b9e749d81607d6812f94e802ccf23060b08f01d5824ffd6"
+ ],
+ ".deps/mpmath/tests/test_identify.py": [
+  692,
+  33204,
+  1797705863847955695,
+  "5c547720a5b949bc0264209b3a0c6c272a2766092343e74b"
+ ],
+ ".deps/mpmath/tests/test_interval.py": [
+  17527,
+  33204,
+  1797705863847955695,
+  "aa6ad34bc9586ef1e4cc2c46b6386f8d45325746917faedf"
+ ],
+ ".deps/mpmath/tests/test_levin.py": [
+  5090,
+  33204,
+  1797705863847955695,
+  "dcaf79240a0460fb5c3339edfb69db88f5445b48c4ec63e7"
+ ],
+ ".deps/mpmath/tests/test_linalg.py": [
+  10440,
+  33204,
+  1797705863847955695,
+  "016da7fb6494bc5a5082bac55a5f0b0b573e351b6f412c5e"
+ ],
+ ".deps/mpmath/tests/test_matrices.py": [
+  7944,
+  33204,
+  1797705863847955695,
+  "fefe67410334f7c4717db34501f177f909d0fe86b347b745"
+ ],
+ ".deps/mpmath/tests/test_mpmath.py": [
+  196,
+  33204,
+  1797705863847955695,
+  "df33c9d196494ad162f98f1aada89249fd5537140e7d3031"
+ ],
+ ".deps/mpmath/tests/test_ode.py": [
+  1822,
+  33204,
+  1797705863847955695,
+  "060d4ac5258af985ad3b87082f96a67219b0f2d20a233f82"
+ ],
+ ".deps/mpmath/tests/test_pickle.py": [
+  401,
+  33204,
+  1797705863847955695,
+  "3c8f9c0a4c95d0e0e0929662a468caf6b33193bf630e56bd"
+ ],
+ ".deps/mpmath/tests/test_power.py": [
+  5227,
+  33204,
+  1797705863847955695,
+  "2eb8b9fffe21e92a1e92c3b9048b664b6b4761c0120e89b6"
+ ],
+ ".deps/mpmath/tests/test_quad.py": [
+  3893,
+  33204,
+  1797705863847955695,
+  "d2da4f412c31e7eaa44fb0c945cc2b1197e2c4894a6ef333"
+ ],
+ ".deps/mpmath/tests/test_rootfinding.py": [
+  3132,
+  33204,
+  1797705863847955695,
+  "72a424af42d4d99a2f1679476fa85c0a0d58b3fe1a2f8a69"
+ ],
+ ".deps/mpmath/tests/test_special.py": [
+  2848,
+  33204,
+  1797705863847955695,
+  "db7d840543714d402e6a8552efec13dec7f13abbc7e80112"
+ ],
+ ".deps/mpmath/tests/test_str.py": [
+  544,
+  33204,
+  1797705863847955695,
+  "761b0d6aabe3f6bf1962193cc171c77875bbfe9a843c8a32"
+ ],
+ ".deps/mpmath/tests/test_summation.py": [
+  2035,
+  33204,
+  1797705863847955695,
+  "8ffb0cd3ed738bd9eb5c8a99f8315a2c93f2580c03be62d8"
+ ],
+ ".deps/mpmath/tests/test_trig.py": [
+  4799,
+  33204,
+  1797705863847955695,
+  "0f357fe0da84417e9962b56944096230872233b3eaabb0f3"
+ ],
+ ".deps/mpmath/tests/test_visualization.py": [
+  944,
+  33204,
+  1797705863847955695,
+  "c6cc1a3896a3950cce33b608afbce3e3a486f7871db51fcd"
+ ],
+ ".deps/mpmath/tests/torture.py": [
+  7868,
+  33204,
+  1797705863851955705,
+  "24e3bbbb1dd09ab0b3f5390b2a062974fbad80f683f826ff"
+ ],
+ ".deps/mpmath/usertools.py": [
+  3029,
+  33204,
+  1797705863823955636,
+  "f1abf8d7237a1765ae5d21aa31b50942711deeabbffe5c31"
+ ],
+ ".deps/mpmath/visualization.py": [
+  10627,
+  33204,
+  1797705863823955636,
+  "1c92b71505f2fc5dd4680b6ca72fd38a6b8e07525406c552"
+ ],
+ ".deps/mpmath-1.3.0.dist-info/INSTALLER": [
+  4,
+  33204,
+  1797705863851955705,
+  "5e7e5e311ea55be7a548a5090168670d1cb3d1060bac9b19"
+ ],
+ ".deps/mpmath-1.3.0.dist-info/LICENSE": [
+  1537,
+  33204,
+  1797705863851955705,
+  "7b513aceedeb2b4a67ce998f2eb9ecb4248b98376342f30f"
+ ],
+ ".deps/mpmath-1.3.0.dist-info/METADATA": [
+  8630,
+  33204,
+  1797705863851955705,
+  "092404750e78f04aa39d6eee68379279e73dc3c631cd0f44"
+ ],
+ ".deps/mpmath-1.3.0.dist-info/RECORD": [
+  7943,
+  33204,
+  1797705863879955774,
+  "951d790dc1c88fbb842b4199388ca36666986eac0dc74941"
+ ],
+ ".deps/mpmath-1.3.0.dist-info/REQUESTED": [
+  0,
+  33204,
+  1797705863863955735,
+  "ab3b5331a7135ed50d0f182d026e60abdb3646fd51bcf8a3"
+ ],
+ ".deps/mpmath-1.3.0.dist-info/WHEEL": [
+  92,
+  33204,
+  1797705863851955705,
+  "68ab75df052671a6a849053253d309b6b0f5943ebafb2ef1"
+ ],
+ ".deps/mpmath-1.3.0.dist-info/top_level.txt": [
+  7,
+  33204,
+  1797705863851955705,
+  "31220f50fd01fcdfbb48a6bb607ffe78d02442dc57624f31"
+ ],
+ "AGENTS.md": [
+  2174,
+  33204,
+  1797705772803733192,
+  "2f8d11ea72ee60ba033dcf7dc14a71b59a00618059f3522c"
+ ],
+ "RESEARCH_BRIEF.md": [
+  2297,
+  33204,
+  1797705772803733192,
+  "ef40cd9f3abf409fed519e12cbb4eefbacc04d419ed44c5b"
+ ],
+ "experiments.md": [
+  5335,
+  33204,
+  1797707753856602297,
+  "02e208c0430adef0b32f8d660fc98c024acc40c468b97954"
+ ],
+ "lead_audit/audit_r01.json": [
+  1890,
+  33060,
+  1797706632641838741,
+  "de7d67b7793bc8e2b5a5224ed6949f85c5790fd69f46075c"
+ ],
+ "lead_audit/audit_r02.json": [
+  2621,
+  33060,
+  1797707719912518139,
+  "8c6460804a033239682945720349ff455b1979934abc05d8"
+ ],
+ "lead_audit/metrics_r01.json": [
+  12931,
+  33060,
+  1797706632637838731,
+  "b5074468717b3b61ea05029b6cd4f9e00e31c1a0481ae6f1"
+ ],
+ "lead_audit/metrics_r02.json": [
+  9559,
+  33060,
+  1797707719868518031,
+  "b28a6d34626e75d033bcfdfc5024c780119cf3d57c8fb75d"
+ ],
+ "lead_audit/run.py": [
+  8518,
+  33204,
+  1797706564313670930,
+  "f2363d8f8b9ee8bdfbd94d376fd2928efe5960592cda93a9"
+ ],
+ "r00_phase0/STEP0_SOTA_AND_GO_NOGO.md": [
+  6433,
+  33204,
+  1797706176156718949,
+  "64b94ba993b4bc5c8dd252e7ed0ec74b1e2026ecdf37b5ee"
+ ],
+ "r01/README.md": [
+  3702,
+  33204,
+  1797706608877780378,
+  "0cd54c50b38df3ce735a72af0d9e3f2794019fe245fb335f"
+ ],
+ "r01/baseline_manifest.json": [
+  14223,
+  33060,
+  1797706573181692710,
+  "909a78087be6236708823f7c21e4dac6604d18384294bec4"
+ ],
+ "r01/campaign.py": [
+  5025,
+  33204,
+  1797706329281093703,
+  "094aad656fa78cea0ce2b1123ea69ed5d7c1efedbbc7185c"
+ ],
+ "r01/kernels.py": [
+  936,
+  33204,
+  1797706226656842367,
+  "7082c31b9a4573d9a0f7eb38d1f8478b2fa55198d7d99724"
+ ],
+ "r01/plan.json": [
+  1065,
+  33204,
+  1797706226656842367,
+  "f4a10ff249f5a6c4a95ac1827b95b895778ea65df2cdb94d"
+ ],
+ "r01/witness.json": [
+  124264,
+  33060,
+  1797706588009729126,
+  "4e491e2eb2a6260837cd390f9dae63cab115605667150498"
+ ],
+ "r02/README.md": [
+  4747,
+  33204,
+  1797707584772183090,
+  "c257901ada5ed3edd272dc9cdb056f375e79ae32806ec4a0"
+ ],
+ "r02/baseline_manifest.json": [
+  16047,
+  33060,
+  1797707519708021777,
+  "e1eeb021cce054385a9954a230f954e3bffbfe3ff483de41"
+ ],
+ "r02/check.sh": [
+  347,
+  33204,
+  1797707105442999915,
+  "1e82c3bfcd4990c410a6670833f86e8abb4d2b843477a3d5"
+ ],
+ "r02/cold/20261219T191224392611Z/.lake/build/lib/lean/Phase.olean": [
+  275392,
+  33204,
+  1797707547188089908,
+  "771312806a4f348bd01b41597c2ad1d3d7ff6c80d440b3e9"
+ ],
+ "r02/cold/20261219T191224392611Z/Phase.lean": [
+  3573,
+  33204,
+  1797707544388082966,
+  "4c9d92d69359e74f25a94cd66dac7ea8bb1896378df6333b"
+ ],
+ "r02/cold/20261219T191224392611Z/check.log": [
+  452,
+  33060,
+  1797707548476093101,
+  "e8a1e5cf4bc9b4f07c74dbab4b7ebfc3a03f8288ba0e275a"
+ ],
+ "r02/cold/20261219T191224392611Z/lake-manifest.json": [
+  137,
+  33204,
+  1797707545456085614,
+  "cd896c9eff579086c1364d6e872dbaa1d4a6ab490c7a4cb5"
+ ],
+ "r02/cold/20261219T191224392611Z/lakefile.toml": [
+  89,
+  33204,
+  1797707544388082966,
+  "fdeaf371fcf9e49c7d1be52201537ea691ebd26822e7480c"
+ ],
+ "r02/cold/20261219T191224392611Z/lean-toolchain": [
+  25,
+  33204,
+  1797707544388082966,
+  "54e0cbbc0cb4b296dadc5a71fd153d62906fa76e6f9d2f0b"
+ ],
+ "r02/engine.py": [
+  5778,
+  33204,
+  1797707357899620609,
+  "366796a7dcf811fd61fc037deba4a42ee19bb142647d4f05"
+ ],
+ "r02/feedback.py": [
+  267,
+  33204,
+  1797707272787410904,
+  "bff84b3d36ef4d6fc9073984aa05f2719316013b8458580c"
+ ],
+ "r02/guard.py": [
+  866,
+  33204,
+  1797707272787410904,
+  "291abc704a0006be2b77f9899a34eeeba109b5249740de95"
+ ],
+ "r02/lean/.lake/build/lib/lean/Phase.olean": [
+  275392,
+  33204,
+  1797707111299014297,
+  "771312806a4f348bd01b41597c2ad1d3d7ff6c80d440b3e9"
+ ],
+ "r02/lean/Phase.lean": [
+  3573,
+  33204,
+  1797707093286970060,
+  "4c9d92d69359e74f25a94cd66dac7ea8bb1896378df6333b"
+ ],
+ "r02/lean/lake-manifest.json": [
+  137,
+  33204,
+  1797707109039008746,
+  "cd896c9eff579086c1364d6e872dbaa1d4a6ab490c7a4cb5"
+ ],
+ "r02/lean/lakefile.toml": [
+  89,
+  33204,
+  1797707059018885900,
+  "fdeaf371fcf9e49c7d1be52201537ea691ebd26822e7480c"
+ ],
+ "r02/lean/lean-toolchain": [
+  25,
+  33204,
+  1797707059002885861,
+  "54e0cbbc0cb4b296dadc5a71fd153d62906fa76e6f9d2f0b"
+ ],
+ "r02/plan.json": [
+  612,
+  33204,
+  1797707272787410904,
+  "9281c4555eb75d55be0b844bf5132755edd3f309369257f5"
+ ],
+ "r02/probe/Check.lean": [
+  728,
+  33204,
+  1797707059002885861,
+  "966a79fca3e3cc51739d14e89c14494510155c97f1150354"
+ ],
+ "r02/probe/OffByOne.lean.negative": [
+  3573,
+  33204,
+  1797707399355723390,
+  "4f7b7bc6e500b6d5d3770c78a930189b452fe4b84b0117c7"
+ ],
+ "r02/probe/check_two.py": [
+  830,
+  33204,
+  1797707426539790787,
+  "f7b116d1998d8b4bf25e37a8869b6308a4a4944f73d43b4e"
+ ],
+ "r02/run.py": [
+  8875,
+  33204,
+  1797707490747949977,
+  "d48383d884c5930121af9ce93cae92f36502b6bda7fd6f40"
+ ],
+ "r02/verify.py": [
+  6588,
+  33204,
+  1797707392135705490,
+  "bfab9b3fe4298d259f7972e775c988cff0e9a6b8d01e24c6"
+ ],
+ "r02/writes.bin": [
+  7373184,
+  33060,
+  1797707544296082738,
+  "3549de5c982f8f31df079121d892e10cf2cd9242238446e3"
+ ],
+ "tools/r01.sh": [
+  270,
+  33204,
+  1797706564313670930,
+  "11d3e5a841c207e6e10fd82b9e779dd5889159c5202e639c"
+ ],
+ "tools/r02.sh": [
+  298,
+  33204,
+  1797707490747949977,
+  "ab1140f86e931a71d9f64b7ce12dbee70109ce809ffb6ffc"
+ ],
+ "verifier/causal.py": [
+  5882,
+  33204,
+  1797706521013564588,
+  "39a3723f9beb8efd5520a52c4bfbc2fe0ec8e4ed788b55e4"
+ ],
+ "verifier/policy.py": [
+  3387,
+  33204,
+  1797706521013564588,
+  "738cd3cba7209c7071f70b28decca0dbc31f86c04f96567a"
+ ],
+ "verifier/reference.py": [
+  8631,
+  33204,
+  1797706521033564637,
+  "4608d3b99eccd7b29123728b6c0ca84ba6981c5223c77d94"
+ ]
+}

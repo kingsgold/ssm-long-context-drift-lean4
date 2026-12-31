@@ -1,0 +1,12 @@
+name = "budget"
+version = "0.1.0"
+defaultTargets = ["Budget","Jump","Whole"]
+
+[[lean_lib]]
+name = "Budget"
+
+[[lean_lib]]
+name = "Jump"
+
+[[lean_lib]]
+name = "Whole"

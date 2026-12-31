@@ -1,0 +1,83 @@
+{
+  "slug": "s09-ssm-numerical-drift-lean4",
+  "batch": 3,
+  "action": "NEW_REPO",
+  "repo": "kingsgold/ssm-long-context-drift-lean4",
+  "version": "1.0.0",
+  "author": "Zining Li",
+  "source_audits": [
+    {
+      "file": "audit_r03_pi.json",
+      "passed": true,
+      "info": "PASS"
+    }
+  ],
+  "source_audits_passed": true,
+  "all_passed": true,
+  "copied_files": 77,
+  "skipped_count": 22,
+  "skipped_sample": [
+    [
+      "r03_pi/STATUS.md",
+      "excluded_name"
+    ],
+    [
+      "r03_pi/cloud.py",
+      "privacy:tool_colab_wrap"
+    ],
+    [
+      "r03_pi/confirm.py",
+      "privacy:tool_colab_wrap"
+    ],
+    [
+      "r03_pi/experiments.md",
+      "excluded_name"
+    ],
+    [
+      "r03_pi/sessions.py",
+      "privacy:tool_colab_wrap"
+    ],
+    [
+      "r03_pi/type1.log",
+      "excluded_ext:.log"
+    ],
+    [
+      "r03_pi/type2.log",
+      "excluded_ext:.log"
+    ],
+    [
+      "r03_pi/type3.log",
+      "excluded_ext:.log"
+    ],
+    [
+      "r03_pi/extra/cross1.log",
+      "excluded_ext:.log"
+    ],
+    [
+      "r03_pi/extra/double1.log",
+      "excluded_ext:.log"
+    ],
+    [
+      "r03_pi/extra/step1.log",
+      "excluded_ext:.log"
+    ],
+    [
+      "r03_pi/extra/step2.log",
+      "excluded_ext:.log"
+    ]
+  ],
+  "py_syntax_errors": [],
+  "json_errors": [],
+  "scan": {
+    "file_count": 80,
+    "total_bytes": 237203,
+    "lean_files": 32,
+    "privacy_hits": [],
+    "binary_hits": [],
+    "lean_hits": []
+  },
+  "replay": {
+    "status": "SYNTAX_AND_JSON_PASS",
+    "detail": "py_checked=20 err=0, json_checked=7 err=0; upstream cold audit receipts all_passed=True."
+  }
+}
