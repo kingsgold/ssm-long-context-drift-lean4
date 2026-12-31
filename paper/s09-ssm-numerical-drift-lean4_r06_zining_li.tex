@@ -1,0 +1,314 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\emergencystretch}{1.5em}
+
+\title{Formalized Numerical Drift Bounds for State-Space and Linear-Attention State Writebacks in Lean~4}
+\author{Zining Li\\Independent Researcher}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We formalize finite-precision state-writeback drift bounds for State Space Models (SSD), Gated Linear Attention (GLA), and Gated Delta Networks (GDN) in 12 pure-\texttt{Init} Lean~4.36.0 modules comprising 82 audited theorems (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms, and one theorem-scoped \texttt{set\_option maxRecDepth 4096 in} in \texttt{Cell.lean}). First, for a scalar decay state with exact gate $a = 32767/32768$ at sequence length $L = 1{,}048{,}576$, reaching state $\le 1/2$ requires a minimum chunk-width cap of 128 in BF16 ($N = 16{,}384$ writebacks) and 16 in FP16 ($N = 131{,}072$); an exhaustive scan of all 32,768 top-binade pairs isolates one BF16 discrepancy between direct rounding and FP32-staged double rounding at $(m, c) = (193, 85)$, yielding a $1/256$ endpoint gap. Second, across identical chunk schedules ($N = 16{,}384$, $L = 1{,}048{,}576$), we prove that the exact maximum absolute difference between direct BF16 and FP32-staged BF16 splits into three regimes: $0$ for $C \in [64, 84]$, $1/256$ for $C \in [85, 127]$, and $129/512$ for $C = 128$ (attained in as few as $N = 255$ writebacks, $L = 29{,}761$), while the endpoint state ratio reaches $2^{32} = 4{,}294{,}967{,}296$. Third, we prove tight bounds for 4-bit signed two's-complement residual coding (\texttt{Q4}), including an $8\times$ error violation when omitting post-carry \texttt{ulp} re-evaluation and perpetual saturation traps (\texttt{q4Full} $\le 3591/4096$ in BF16, $\le 28679/32768$ in FP16) escaped by same-byte packed $(p+4)$-bit rounding (\texttt{P4}). Fourth, we prove arbitrary-dimension drift bounds: a dimension-free $\ell_\infty$ envelope for SSD/GLA, the GDN energy identity with stability cliff $\beta \|k\|_2^2 = 2$, and a $\sqrt{d}$ multi-step envelope for non-commutative GDN with sharp $d = 4$ and $d = 16$ Householder witnesses. Pure-source Python~3 verification recomputes all 15,896,128 trace bytes into temporary storage (zero shipped binaries), checks 160-digit \texttt{decimal} references and 72 causal suffix-perturbation paths with delta $0.0$, and rejects 36/36 destructive negative controls. All proofs govern exact rational and integer-lattice models; GPU kernel latency, full-model quality, and hardware FMA/transcendental instructions lie outside our scope.
+\end{abstract}
+
+\section{Introduction and Scope}
+
+Recurrent formulations of linear attention \cite{katharopoulos2020,schlag2021}, structured state spaces \cite{gu2022s4,gu2024mamba}, gated linear attention \cite{yang2024gla}, structured state-space duality \cite{dao2024ssd}, and gated delta networks \cite{yang2025gdn} reduce sequence computation to chunked matrix updates punctuated by finite-precision state writebacks in BF16 \cite{kalamkar2019} or FP16 \cite{ieee754_2019}. Post-training quantization studies address weights and activations \cite{chiang2025quamba2}, yet repeated rounding of the recurrent state creates rounding stagnation, double-rounding divergence \cite{figueroa1995,boldo2008}, and non-commutative error amplification across long contexts \cite{higham2002,muller2018}.
+
+We formalize the arithmetic of those writebacks in Lean~4 \cite{demoura2021} using only the standard \texttt{Init} library. Our models isolate state writeback rounding on exact dyadic gates under round-to-nearest-even semantics (including subnormals). We make four distinct claims and state what lies outside them:
+\begin{itemize}
+  \item \textbf{Formalized and verified.} Chunk-width phase transitions under fixed write budgets (including unrestricted jump lengths); the unique BF16 double-rounding split and its three-regime maximum gap under identical schedules; tight 4-bit residual coding (\texttt{Q4}) versus packed $(p+4)$-bit rounding (\texttt{P4}) bounds, carry bugs, and perpetual traps; arbitrary-dimension SSD/GLA/GDN causal drift envelopes and Householder witnesses; 160-digit \texttt{decimal} replay of 15,896,128 recomputed trace bytes; and 36/36 rejected negative controls.
+  \item \textbf{Out of scope.} We do not benchmark GPU kernel latency, claim perplexity or downstream model-quality gains, or formalize hardware FMA, libm exponentiation, or compiler optimizations.
+\end{itemize}
+
+\section{Lean 4.36.0 Module Inventory}
+
+Table~\ref{tab:modules} lists all 12 Lean~4.36.0 modules in the companion archive. Every module imports only \texttt{Init} or an earlier local module from the same suite. Zero modules import Mathlib, and zero contain \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{extern}, \texttt{implemented\_by}, \texttt{run\_tac}, or \texttt{elab}. Every audited theorem depends on a subset of $\{\texttt{Classical.choice}, \texttt{Quot.sound}, \texttt{propext}\}$. One theorem-scoped pragma, \texttt{set\_option maxRecDepth 4096 in}, appears in \texttt{Cell.lean} solely for the kernel evaluation of \texttt{Cell.prices}; no global \texttt{set\_option} appears anywhere.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Inventory of the 12 pure-\texttt{Init} Lean~4.36.0 modules (82 audited theorems) replayed with \texttt{lake env leanchecker -v}.}
+  \label{tab:modules}
+  \small
+  \begin{tabular}{@{}llrr@{}}
+    \toprule
+    Module & Import & Audited theorems & Suite \\
+    \midrule
+    \texttt{Budget.lean} & \texttt{Init} & 7 & Thresholds \& caps \\
+    \texttt{Jump.lean} & \texttt{Init} & 1 & Uncapped single jumps \\
+    \texttt{Whole.lean} & \texttt{Jump} & 1 & Uncapped walk iff \\
+    \texttt{Cross.lean} & \texttt{Budget} & 4 & Bands \& $2T$ threshold \\
+    \texttt{Double.lean} & \texttt{Init} & 3 & Single-step \& $L=10^6$ witness \\
+    \midrule
+    \texttt{Cell.lean} & \texttt{Init} & 8 & Midpoint \& 128-row prices$^{\dagger}$ \\
+    \texttt{Barrier.lean} & \texttt{Cell} & 8 & Four-zone invariant \& $129/512$ \\
+    \texttt{Attain.lean} & \texttt{Barrier} & 3 & Sharpness, spectrum, $2^{32}$ ratio \\
+    \texttt{Bridge.lean} & \texttt{Attain} & 7 & Division semantics equivalence \\
+    \midrule
+    \texttt{Q4Residual.lean} & \texttt{Init} & 10 & \texttt{Q4}/\texttt{P4} tight bounds \& $8\times$ bug \\
+    \texttt{Q4Dynamics.lean} & \texttt{Q4Residual} & 13 & Cutoffs \& perpetual traps \\
+    \texttt{VectorDrift.lean} & \texttt{Init} & 17 & Arbitrary-$d$ SSD/GLA/GDN \\
+    \midrule
+    Total & 12 modules & 82 & 3 axioms max \\
+    \bottomrule
+  \end{tabular}
+  \par\vspace{2pt}\footnotesize $^{\dagger}$\texttt{Cell.lean} contains one scoped \texttt{set\_option maxRecDepth 4096 in} on \texttt{Cell.prices}.
+\end{table}
+
+\section{Fixed Write-Budget Thresholds and Double Rounding}
+
+Consider a nonnegative scalar state initialized at $x_0 = 1$ with zero input drive and exact decay gate $a = 32767/32768$. With precision $p$ ($p = 8$, $H = 128$, $T = 64$ for BF16; $p = 11$, $H = 1024$, $T = 8$ for FP16), rank $i$ descends from $1$ by one downward lattice spacing per step, reaching the least normal value at $D = 16{,}128$ (BF16) or $D = 14{,}336$ (FP16). A writeback of chunk width $c$ maps $x \mapsto \operatorname{RN}(x a^c)$ to nearest even.
+
+\paragraph{Exact budget criteria and $2T$ barrier.}
+Module \texttt{Budget.lean} proves \texttt{Budget.exactBudget}: for $T \le C \le 2T$ and $L \le NT$, rank $d$ is reachable in $N$ writebacks covering $L$ tokens under chunk-width cap $C$ if and only if $d \le D$, $d \le N$, $\operatorname{toll}(f, d) + N \le L$, and $f(i) \le C$ for all $i < d$, where $f(i)$ is the minimum drop width at rank $i$. Theorems \texttt{Budget.bfWall} and \texttt{Budget.fpWall} show that caps $C < 128$ (BF16) and $C < 16$ (FP16) trap the state above $1/2$ ($> 1/2$). \texttt{Cross.lean} proves the exact threshold equivalences at $L = 1{,}048{,}576$: reaching $1/2$ or below is possible in $N = 16{,}384$ BF16 writebacks if and only if $C \ge 128$ (\texttt{Cross.bfThreshold}), and in $N = 131{,}072$ FP16 writebacks if and only if $C \ge 16$ (\texttt{Cross.fpThreshold}), attaining bands $d \le 8064$ and $d \le 14336$ respectively.
+
+\paragraph{Unrestricted jump lengths.}
+Allowing arbitrary chunk widths $c \le L$ does not bypass the per-cell token cost. \texttt{Jump.no\_discount} proves that jumping from rank $i$ to $j + 1$ in one writeback requires width at least $1 + \operatorname{bill}(s, j+1) - \operatorname{bill}(s, i)$, where $s(k)$ is the last safe width before the midpoint between ranks $k$ and $k+1$. \texttt{Whole.allCaps} lifts this inequality to complete walks for any $C \ge T$ and $L \le NT$.
+
+\paragraph{Single-step double rounding.}
+For top-binade significands $m \in \{H+1, \dots, 2H\}$ and widths $c \in \{1, \dots, 2T\}$, we compare direct rounding to precision $p$ against staged rounding (first to FP32 with $p = 24$, then to precision $p$). Exhaustive integer verification of all $128 \times 128 + 1024 \times 16 = 32{,}768$ pairs finds zero discrepancies in FP16 and a single discrepancy in BF16 at $(m, c) = (193, 85)$: direct rounding yields $193$, while FP32-staged rounding yields $192 \cdot 65536 + 32768$ and then rounds to the even value $192$ (\texttt{TwoRounds.side}, \texttt{TwoRounds.counterexample}). Replaying the 16,384-write schedule $63^{1344} \cdot 64^{14976} \cdot 85^{64}$ ($L = 1{,}048{,}576$) keeps both paths at $1$ until writeback 16,384, ending at $(193/256, 192/256)$ with gap $1/256$ (\texttt{TwoRounds.witness}).
+
+\section{Three-Regime Gap Between Direct and Staged BF16}
+
+Using the same chunk schedule on both paths ($D$: direct BF16; $S$: FP32 then BF16; initial state $1$; gate $a = 32767/32768$; $N = 16{,}384$; $L = 1{,}048{,}576$), \texttt{Cell.lean} formalizes the exact double-rounding criterion (\texttt{Cell.double\_iff}) and verifies a compact 128-row threshold certificate (\texttt{Cell.prices}, checked against our Python reference across 1,026 adjacent brackets). Every row satisfies $65 \le g_r \le f_r \le 128$, interlacing $f_r \le g_{r+1}$ for $r < 127$, boundary barrier $f_{127} = g_{127} = 128$, and a sole split at $r = 63$ where $(f_{63}, g_{63}) = (86, 85)$ (\texttt{Cell.split}).
+
+\paragraph{Four-zone barrier invariant.}
+Let $i, j$ be the ranks of $D$ and $S$ measured in units of $2^{-133}$ (with $1 = 256 \cdot 2^{125}$). \texttt{Barrier.invariant} proves by induction over every chunk width $c \le C$:
+\begin{enumerate}
+  \item $i \le j$ always holds;
+  \item if $i < 127$, then $j \le i + 1$ (at most one lattice step apart in the top binade);
+  \item if $i = 127$, then $j \le 255$ (equality yields the unique maximum gap $129 \cdot 2^{124} / 2^{133} = 129/512$);
+  \item if $128 \le i \le 254$, then $j \le i + 129$ (gap at most $(385 - i)/1024 \le 257/1024 < 129/512$).
+\end{enumerate}
+For $i \ge 255$, $D$ is already at most $129/512$ while $S > 0$. \texttt{Bridge.lean} replaces the lookup table with explicit division/remainder rounding (\texttt{Bridge.equivTrace}) and proves the complete three-regime spectrum (\texttt{Bridge.worst}), the shortest-witness bound (\texttt{Bridge.shortest}), and unbounded multiplicative growth (\texttt{Bridge.ratio}). Table~\ref{tab:staged} summarizes all five verified schedules.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Verified direct-vs-FP32-staged BF16 schedules ($a = 32767/32768$, initial state $1$). Gap is $(x_D - x_S)$ and ratio is $x_D / x_S$.}
+  \label{tab:staged}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    Witness & Cap $C$ & $N$ & $L$ & Final ranks $(d, s)$ & Max gap & Ratio \\
+    \midrule
+    \texttt{narrow} & 84 & 16,384 & 1,048,576 & $(61, 61)$ & $0$ & $1$ \\
+    \texttt{middle} & 85 & 16,384 & 1,048,576 & $(63, 64)$ & $1/256$ & $193/192$ \\
+    \texttt{sharp} & 128 & 16,384 & 1,048,576 & $(127, 255)$ & $129/512$ & $2$ \\
+    \texttt{short} & 128 & 255 & 29,761 & $(127, 255)$ & $129/512$ & $2$ \\
+    \texttt{growth} & 128 & 16,384 & 1,048,576 & $(4095, 8191)$ & $554050781055 / 2361183241434822606848$ & $2^{32}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Residual Coding (\texttt{Q4} vs \texttt{P4}) and Saturation Traps}
+
+We compare two 5-byte-per-pair state encodings against 4-byte-per-pair baseline formats (\texttt{plain} BF16/FP16):
+\begin{itemize}
+  \item \texttt{Q4}: stores a $p$-bit float \texttt{hi} plus a 4-bit signed two's-complement residual $r \in [-8, 7]$ scaled by $s = \operatorname{ulp}(\texttt{hi})/16$ (clamped when raw rounding exits $[-8, 7]$).
+  \item \texttt{P4}: stores two packed $(p+4)$-bit round-to-nearest-even floating-point numbers in the same 5 bytes (20 bits each).
+\end{itemize}
+
+\paragraph{Tight error bounds and carry bug.}
+Module \texttt{Q4Residual.lean} formalizes exact signed round-to-nearest-even arithmetic over \texttt{Int} (\texttt{Int.ediv}, \texttt{Int.emod}). Let $U_{\mathrm{loc}} = \operatorname{ulp}(\texttt{hi})$ and $s = U_{\mathrm{loc}}/16$. On interior grid cells:
+\begin{itemize}
+  \item global upper bound $\le U_{\mathrm{loc}}/16 = s$ (\texttt{q4Interior\_upper\_bound}), with negative half-cells free of saturation (\texttt{q4Interior\_neg\_no\_sat});
+  \item non-saturating zone $2n \le 15d$ achieves $\le U_{\mathrm{loc}}/32 = s/2$ (\texttt{q4Interior\_non\_sat\_bound});
+  \item positive saturation band $(7.5s, 8s]$ hits exact lower bound $U_{\mathrm{loc}}/16$ at the even midpoint $n = 8d$ (\texttt{q4Interior\_sat\_exact\_band}, \texttt{q4Interior\_pos\_sat\_lower\_bound}).
+\end{itemize}
+\begingroup\emergencystretch=3em
+Across a power-of-two carry boundary ($x \in [2^e - U_{\mathrm{below}}/2, 2^e]$), \texttt{Q4} uses only nibbles $\{-4, \dots, 0\}$ with zero saturation (\texttt{q4Carry\_\allowbreak range\_\allowbreak no\_\allowbreak sat}), satisfies error $\le U_{\mathrm{below}}/16 = U_{\mathrm{hi}}/32$ (\texttt{q4Carry\_\allowbreak upper\_\allowbreak bound}), and attains $U_{\mathrm{below}}/16$ at $x = 2^e - U_{\mathrm{below}}/16$ (\texttt{q4Carry\_\allowbreak lower\_\allowbreak bound}). Omitting post-carry \texttt{ulp} re-evaluation causes an $8\times$ bound violation of $U_{\mathrm{below}}/2$ at $x = 2^e - U_{\mathrm{below}}/2$ (\texttt{q4Carry\_\allowbreak buggy\_\allowbreak no\_\allowbreak reeval}). By contrast, \texttt{P4} satisfies the global bound $\le s/2$ everywhere, halving worst-case error at equal byte budget (\texttt{p4\_\allowbreak strictly\_\allowbreak halves\_\allowbreak worst\_\allowbreak case}).\par
+\endgroup
+
+\paragraph{Decay cutoffs and perpetual traps.}
+Module \texttt{Q4Dynamics.lean} connects \texttt{Q4Residual} to decay $a = 32767/32768$ starting from $x_0 = 1$: \texttt{Q4} stagnates at $1$ iff $c \le 8$ (BF16) or $c \le 1$ (FP16), whereas \texttt{P4} stagnates iff $c \le 4$ (BF16) or $c = 0$ (FP16). Under the full-range quantized transition \texttt{q4Full}, step-response evolution hits perpetual saturation traps for every $N \in \mathbb{N}$: BF16 at $c = 64$ stays $\le 3591/4096$ (\texttt{bf16\_exact\_trap\_barrier\_all\_N}), and FP16 at $c = 8$ stays $\le 28679/32768$ (\texttt{fp16\_exact\_trap\_barrier\_all\_N}). Theorem \texttt{q4Full\_bf16\_exceeds\_trap} exhibits a witness reaching $3593/4096$, confirming the barrier is not an artificial clamp. \texttt{P4} escapes both traps ($3592 \to 3840$ in BF16 and $28680 \to 30720$ in FP16, reaching $15/16$).
+
+\paragraph{Empirical 2D comparison.}
+Table~\ref{tab:2d} compares \texttt{plain}, \texttt{Q4}, and \texttt{P4} on the 2D SSD and GDN benchmarks at $L = 1{,}048{,}576$. On 2D SSD, \texttt{P4} removes all saturation events and cuts both state $\ell_\infty$ and readout error by $1.973\times$ (BF16) and $1.997\times$ (FP16). On 2D GDN, \texttt{P4} matches \texttt{Q4} in state $\ell_\infty$ ($0.995\times$ BF16, $1.000\times$ FP16) while lowering readout error by $1.322\times$ and $1.331\times$.
+
+\begin{table}[htbp]
+  \centering
+  \caption{2D benchmark at $L = 1{,}048{,}576$ comparing \texttt{plain} (4 B/pair), \texttt{Q4} (5 B/pair), and \texttt{P4} (5 B/pair).}
+  \label{tab:2d}
+  \small
+  \begin{tabular}{@{}llrrrr@{}}
+    \toprule
+    Model & Format ($w$) & \texttt{plain} $\ell_\infty$ & \texttt{Q4} $\ell_\infty$ (clips) & \texttt{P4} $\ell_\infty$ (clips) & \texttt{Q4}/\texttt{P4} (state / readout) \\
+    \midrule
+    SSD & BF16 (64) & 1.00000000 & 0.12329102 (16,168) & 0.06250000 (0) & 1.973$\times$ / 1.973$\times$ \\
+    SSD & FP16 (8) & 1.00000000 & 0.12478638 (124,899) & 0.06250000 (0) & 1.997$\times$ / 1.996$\times$ \\
+    GDN & BF16 (64) & 0.68182228 & 0.02252052 (15,385) & 0.02264259 (0) & 0.995$\times$ / 1.322$\times$ \\
+    GDN & FP16 (8) & 0.68182228 & 0.02271889 (123,118) & 0.02271889 (0) & 1.000$\times$ / 1.331$\times$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Arbitrary-Dimension Vector Drift and GDN Cliff}
+
+\begingroup\emergencystretch=3em
+Module \texttt{VectorDrift.lean} works over arbitrary-length integer lists (\texttt{List Int}) scaled by a common denominator $D > 0$. It proves the integer Cauchy--Schwarz inequality (\texttt{cauchy\_\allowbreak schwarz\_\allowbreak sq}), square-root-free triangle bound (\texttt{normSq\_\allowbreak add\_\allowbreak bound}), and readout bounds (\texttt{readout\_\allowbreak l1\_\allowbreak linf}, \texttt{readout\_\allowbreak l2\_\allowbreak sq}), plus algebraic chunk-recurrent equivalence (\texttt{chunk\_\allowbreak recurrent\_\allowbreak equiv}, \texttt{chunk\_\allowbreak split\_\allowbreak equiv}) and causal prefix invariance (\texttt{causal\_\allowbreak prefix\_\allowbreak invariance}).\par
+\endgroup
+
+\paragraph{Contraction versus instability cliff.}
+Diagonal SSD/GLA transitions with $|g_i| \le \rho/D$ contract in both $\ell_\infty$ and $\ell_2$ (\texttt{gla\_linf\_contract}, \texttt{gla\_l2\_contract}), producing a dimension-free multi-step envelope $B_{m+1} = \rho_m B_m + \varepsilon_m$ (\texttt{ssd\_gla\_multistep\_linf\_drift}). For non-commutative GDN with rank-one update $e \mapsto e - (\beta / D)(k^\top e) k$, theorem \texttt{gdn\_energy\_identity} proves the exact energy relation
+\begin{equation}
+  \|e'\|_2^2 = \|e\|_2^2 - \frac{\beta (k^\top e)^2}{D^2}\bigl(2D - \beta \|k\|_2^2\bigr).
+\end{equation}
+\begingroup\emergencystretch=3em
+Consequently, $\beta \|k\|_2^2 \le 2$ guarantees $\ell_2$ contraction (\texttt{gdn\_\allowbreak l2\_\allowbreak contract}), whereas $\beta \|k\|_2^2 > 2$ triggers strict $\ell_2$ amplification (\texttt{gdn\_\allowbreak instability\_\allowbreak beta\_\allowbreak gt\_\allowbreak 2}). Converting componentwise writeback error $\varepsilon_m$ in $\ell_\infty$ to $\ell_2$ introduces a $\sqrt{d}$ factor in the multi-step envelope (\texttt{gdn\_\allowbreak multistep\_\allowbreak l2\_\allowbreak drift}). Using Householder reflections \cite{householder1958}, theorems \texttt{gdn\_\allowbreak d4\_\allowbreak beta1\_\allowbreak amplification}, \texttt{gdn\_\allowbreak d4\_\allowbreak beta2\_\allowbreak amplification}, and \texttt{gdn\_\allowbreak d16\_\allowbreak sqrt\_\allowbreak d\_\allowbreak amplification} construct exact amplification witnesses achieving $3/2$ ($d = 4, \beta = 1$), $2 = \sqrt{4}$ ($d = 4, \beta = 2$), and $4 = \sqrt{16}$ ($d = 16$, five-step Householder at $\beta = 2$).\par
+\endgroup
+
+\paragraph{Empirical 4D vector drift.}
+\begingroup\emergencystretch=3em
+Table~\ref{tab:4d} reports 4D trajectories at $L = 131{,}072$ across all four models (\texttt{SSD\_4D}, anisotropic \texttt{GLA\_4D}, PSD \texttt{GDN\_4D\_B1} with $\beta = 1$, and Householder \texttt{GDN\_4D\_B2} with $\beta = 2$). Every trajectory satisfies its Lean envelope. On \texttt{GDN\_4D\_B2} with \texttt{P4}, error exceeds the naive dimension-free bound $1.0 \cdot B_N$ (ratio $1.0665$ in BF16 and $1.0715$ in FP16) while staying inside the proved $\sqrt{4} \cdot B_N$ bound ($0.5333$ and $0.5358$). Equal-byte \texttt{P4} lowers final $\ell_\infty$ error relative to \texttt{Q4} by $7.84\times$ (BF16) and $12.50\times$ (FP16), and relative to \texttt{plain} by $88.21\times$ and $83.90\times$; on \texttt{GLA\_4D}, \texttt{Q4} and \texttt{P4} tie. Swapping equal-budget chunk order $[32, 96]$ versus $[96, 32]$ at $L = 131{,}072$ (BF16) gives gap $0.0$ on commutative \texttt{SSD\_4D}, \texttt{GLA\_4D}, and convergent \texttt{GDN\_4D\_B1}, while non-commutative \texttt{GDN\_4D\_B2} produces gaps $0.0078125$ (\texttt{plain}), $0.00128173828125$ (\texttt{Q4}), and $0.000274658203125$ (\texttt{P4}).\par
+\endgroup
+
+\begin{table}[htbp]
+  \centering
+  \caption{4D vector-state drift at $L = 131{,}072$ (\texttt{plain}/\texttt{Q4}/\texttt{P4}). Column ``max $\ell_\infty / B$'' tests the proved envelope ($1\cdot B_N$ for SSD/GLA, $\sqrt{4}\cdot B_N$ for GDN).}
+  \label{tab:4d}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}llrrrr@{}}
+    \toprule
+    Model & Format ($w$) & Final $\ell_\infty$ (\texttt{plain}/\texttt{Q4}/\texttt{P4}) & max $\ell_\infty/B$ & max $\ell_2/B$ & \texttt{Q4} clips \\
+    \midrule
+    \texttt{SSD\_4D} & BF16 (64) & 7.36e-1 / 5.71e-2 / 2.67e-2 & 1.0000 / 1.0000 / 1.0000 & n/a & 2,107 \\
+    \texttt{SSD\_4D} & FP16 (8) & 7.36e-1 / 5.78e-2 / 2.67e-2 & 1.0000 / 1.0000 / 1.0000 & n/a & 17,085 \\
+    \texttt{GLA\_4D} & BF16 (64) & 7.36e-1 / 1.75e-2 / 1.75e-2 & 1.0000 / 1.0000 / 1.0000 & n/a & 69 \\
+    \texttt{GLA\_4D} & FP16 (8) & 7.36e-1 / 1.75e-2 / 1.75e-2 & 1.0000 / 1.0000 / 1.0000 & n/a & 16,785 \\
+    \texttt{GDN\_4D\_B1} & BF16 (64) & 1.14e-4 / 1.14e-4 / 1.14e-4 & 0.5000 / 0.5000 / 0.5000 & 0.6768 / 0.5053 / 0.5053 & 0 \\
+    \texttt{GDN\_4D\_B1} & FP16 (8) & 3.74e-4 / 7.67e-6 / 7.67e-6 & 0.5000 / 0.5000 / 0.5000 & 0.5247 / 0.7106 / 0.7106 & 2 \\
+    \texttt{GDN\_4D\_B2} & BF16 (64) & 2.25e-1 / 2.00e-2 / 2.55e-3 & 0.5000 / 0.5000 / 0.5333 & 0.7072 / 0.5008 / 0.8741 & 387 \\
+    \texttt{GDN\_4D\_B2} & FP16 (8) & 1.93e-1 / 2.88e-2 / 2.30e-3 & 0.5000 / 0.5000 / 0.5358 & 0.6160 / 0.8638 / 0.7059 & 3,724 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Pure-Source Verification and Negative Controls}
+
+The companion verification archive ships zero binary traces and zero compiled artifacts. Running \texttt{verify\_all.py} in an isolated \texttt{env -i} environment performs five gates:
+\begin{enumerate}
+  \item \textbf{Source hygiene.} Rejects symlinks, cache directories, binary suffixes (including \texttt{.bin} and \texttt{.olean}), files above 2~MiB, non-ASCII text outside \texttt{.lean} sources, emails, absolute paths, and private IP addresses.
+\begingroup\emergencystretch=3em
+  \item \textbf{Cold Lean~4.36.0 replay.} Compiles all 12 modules from scratch into a temporary directory, audits all 82 \texttt{\#print axioms} declarations against $\{\texttt{Classical.choice},$ $\texttt{Quot.sound},$ $\texttt{propext}\}$, verifies the single scoped \texttt{set\_option} in \texttt{Cell.lean}, replays every module via \texttt{lake env leanchecker -v}, and asserts rejection (exit code 1) of 13 destructive Lean negative controls.\par
+\endgroup
+  \item \textbf{Exact Python checks.} Re-scans all 32,768 single-step pairs, replays the $L = 1{,}048{,}576$ double-rounding witness, verifies 1,026 adjacent brackets, matches \texttt{Cell.lean}'s 128-byte \texttt{priceCode} constant, validates all five schedules in Table~\ref{tab:staged}, and rejects 8 staged-schedule negative controls.
+  \item \textbf{On-the-fly trace recomputation.} Regenerates all 5 trace files (15,896,128 bytes total) into a temporary directory and checks every byte via an independent stdlib-only 160-digit \texttt{decimal} verifier (zero third-party dependencies, zero candidate imports), confirming snapshot parity, \texttt{Q4}/\texttt{P4} stress checks, \texttt{VectorDrift} envelopes, naive $1.0 \cdot B_N$ exceedance on \texttt{GDN\_4D\_B2}, schedule gaps, and 6 destructive numeric negative controls.
+  \item \textbf{Causality guard.} Enforces an exact AST whitelist on \texttt{causal\_step.py}, checks 72 suffix-perturbation paths (494,520 prefix rows and 98,280 truncation rows) at delta $0.0$, and rejects 9 AST-injection, lookahead, and GLA reciprocal-overflow controls.
+\end{enumerate}
+
+All 36 destructive negative controls ($13 + 8 + 6 + 9$) fail as designed. Hardware kernel latency, fused multiply-add rounding differences, non-dyadic gate quantization, and end-to-end language-model quality remain open for separate empirical evaluation.
+
+\begin{thebibliography}{99}
+
+\bibitem{ieee754_2019}
+IEEE Computer Society,
+\textit{IEEE Standard for Floating-Point Arithmetic},
+IEEE Std 754-2019 (2019).
+\url{https://doi.org/10.1109/IEEESTD.2019.8766229}
+
+\bibitem{higham2002}
+N.~J.~Higham,
+\textit{Accuracy and Stability of Numerical Algorithms},
+2nd ed., SIAM (2002).
+\url{https://doi.org/10.1137/1.9780898718027}
+
+\bibitem{muller2018}
+J.-M.~Muller, N.~Brunie, F.~de~Dinechin, C.-P.~Jeannerod, M.~Joldes, V.~Lef\`evre, G.~Melquiond, N.~Revol, and S.~Torres,
+\textit{Handbook of Floating-Point Arithmetic},
+2nd ed., Springer (2018).
+\url{https://doi.org/10.1007/978-3-319-76526-6}
+
+\bibitem{figueroa1995}
+S.~A.~Figueroa,
+When is double rounding innocuous?,
+\textit{ACM SIGNUM Newsletter} \textbf{30}(3), 21--26 (1995).
+\url{https://doi.org/10.1145/221332.221334}
+
+\bibitem{boldo2008}
+S.~Boldo and G.~Melquiond,
+Emulation of a FMA and correctly rounded sums: proved algorithms using rounding to odd,
+\textit{IEEE Transactions on Computers} \textbf{57}(4), 462--471 (2008).
+\url{https://doi.org/10.1109/TC.2007.70819}
+
+\bibitem{householder1958}
+A.~S.~Householder,
+Unitary triangularization of a nonsymmetric matrix,
+\textit{Journal of the ACM} \textbf{5}(4), 339--342 (1958).
+\url{https://doi.org/10.1145/320941.320947}
+
+\bibitem{kalamkar2019}
+D.~Kalamkar, D.~Mudigere, N.~Mellempudi, D.~Das, K.~Banerjee, S.~Avancha, D.~T.~Vooturi, N.~Jammalamadaka, J.~Huang, H.~Yuen, J.~Yang, J.~Park, A.~Heinecke, E.~Georganas, S.~Srinivasan, A.~Kundu, M.~Smelyanskiy, B.~Kaul, and P.~Dubey,
+A study of BFLOAT16 for deep learning training,
+arXiv:1905.12322v3 (2019).
+\url{https://arxiv.org/abs/1905.12322}
+
+\bibitem{katharopoulos2020}
+A.~Katharopoulos, A.~Vyas, N.~Pappas, and F.~Fleuret,
+Transformers are RNNs: fast autoregressive transformers with linear attention,
+arXiv:2006.16236v3 (2020).
+\url{https://arxiv.org/abs/2006.16236}
+
+\bibitem{schlag2021}
+I.~Schlag, K.~Irie, and J.~Schmidhuber,
+Linear transformers are secretly fast weight programmers,
+arXiv:2102.11174v3 (2021).
+\url{https://arxiv.org/abs/2102.11174}
+
+\bibitem{demoura2021}
+L.~de~Moura and S.~Ullrich,
+The Lean~4 theorem prover and programming language,
+in \textit{Lecture Notes in Computer Science}, Springer, pp.~625--635 (2021).
+\url{https://doi.org/10.1007/978-3-030-79876-5_37}
+
+\bibitem{gu2022s4}
+A.~Gu, K.~Goel, and C.~R\'e,
+Efficiently modeling long sequences with structured state spaces,
+arXiv:2111.00396v3 (2021).
+\url{https://arxiv.org/abs/2111.00396}
+
+\bibitem{gu2024mamba}
+A.~Gu and T.~Dao,
+Mamba: linear-time sequence modeling with selective state spaces,
+arXiv:2312.00752v2 (2023).
+\url{https://arxiv.org/abs/2312.00752}
+
+\bibitem{yang2024gla}
+S.~Yang, B.~Wang, Y.~Shen, R.~Panda, and Y.~Kim,
+Gated linear attention transformers with hardware-efficient training,
+arXiv:2312.06635v6 (2023).
+\url{https://arxiv.org/abs/2312.06635}
+
+\bibitem{dao2024ssd}
+T.~Dao and A.~Gu,
+Transformers are SSMs: generalized models and efficient algorithms through structured state space duality,
+arXiv:2405.21060v1 (2024).
+\url{https://arxiv.org/abs/2405.21060}
+
+\bibitem{yang2025gdn}
+S.~Yang, J.~Kautz, and A.~Hatamizadeh,
+Gated delta networks: improving Mamba2 with delta rule,
+arXiv:2412.06464v3 (2024).
+\url{https://arxiv.org/abs/2412.06464}
+
+\bibitem{chiang2025quamba2}
+H.-Y.~Chiang, C.-C.~Chang, N.~Frumkin, K.-C.~Wu, M.~S.~Abdelfattah, and D.~Marculescu,
+Quamba2: a robust and scalable post-training quantization framework for selective state space models,
+arXiv:2503.22879v4 (2025).
+\url{https://arxiv.org/abs/2503.22879}
+
+\end{thebibliography}
+
+\end{document}
